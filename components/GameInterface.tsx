@@ -18,7 +18,8 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
   const [activeDoc, setActiveDoc] = useState<'HISTORY' | 'VITALS' | 'EXAMS' | null>(null);
   const [currentPatient, setCurrentPatient] = useState<PatientCase | null>(null);
   const [dialogText, setDialogText] = useState<string>('');
-  const [isBubbleVisible, setIsBubbleVisible] = useState<boolean>(true);
+  const [displayedText, setDisplayedText] = useState<string>('');
+  const [isBubbleVisible, setIsBubbleVisible] = useState<boolean>(false);
   const [dialogMode, setDialogMode] = useState<'TEXT' | 'QUESTIONS' | 'SOLVE'>('TEXT');
   const [feedbackData, setFeedbackData] = useState<{ isCorrect: boolean, option: string } | null>(null);
 
@@ -33,7 +34,32 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
     }, GAME_CONSTANTS.TICK_RATE_MS);
 
     return () => clearInterval(interval);
+    return () => clearInterval(interval);
   }, [gameState.timeCurrent, onUpdateState, feedbackData]);
+
+  // Typewriter Effect
+  useEffect(() => {
+    if (dialogMode !== 'TEXT') return;
+
+    setDisplayedText('');
+    let i = -1;
+    const text = dialogText;
+
+    const startTimeout = setTimeout(() => {
+      const intervalId = setInterval(() => {
+        i++;
+        if (i < text.length) {
+          setDisplayedText(prev => text.slice(0, i + 1));
+        } else {
+          clearInterval(intervalId);
+        }
+      }, 40);
+
+      return () => clearInterval(intervalId);
+    }, 300);
+
+    return () => clearTimeout(startTimeout);
+  }, [dialogText, dialogMode]);
 
   // Initialize patient
   useEffect(() => {
@@ -42,7 +68,8 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
       if (currentPatient?.id !== patient.id) {
         setCurrentPatient(patient);
         setDialogText(patient.chiefComplaint);
-        setIsBubbleVisible(true);
+        setIsBubbleVisible(false);
+        setTimeout(() => setIsBubbleVisible(true), 100);
         setDialogMode('TEXT');
       }
     } else if (gameState.currentPatientIndex >= gameState.queue.length) {
@@ -59,6 +86,13 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
       onEndDay();
     }
   }, [gameState.timeCurrent, onEndDay]);
+
+  // Hide bubble when viewing docs
+  useEffect(() => {
+    if (activeDoc) {
+      setIsBubbleVisible(false);
+    }
+  }, [activeDoc]);
 
   const handleAskQuestion = (qId: string) => {
     if (!currentPatient) return;
@@ -164,11 +198,11 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
               setIsBubbleVisible(!isBubbleVisible);
               if (!isBubbleVisible) setDialogMode('TEXT');
             }}
-            className="w-[400px] h-[400px] mb-20 transition-all duration-500 ease-out animate-in fade-in zoom-in-95 pointer-events-auto cursor-pointer hover:scale-105 active:scale-95"
+            className="w-[600px] h-[600px] -translate-y-4 transition-all duration-500 ease-out animate-in fade-in zoom-in-95 pointer-events-auto cursor-pointer hover:scale-105 active:scale-95"
             title="Clique para mostrar/ocultar fala"
           >
             <img
-              src={`https://api.dicebear.com/9.x/micah/svg?seed=${currentPatient.avatarSeed}&backgroundColor=transparent`}
+              src={currentPatient.customImage || `https://api.dicebear.com/9.x/micah/svg?seed=${currentPatient.avatarSeed}&backgroundColor=transparent`}
               alt="Patient Cartoon"
               className="w-full h-full object-contain drop-shadow-xl"
             />
@@ -177,7 +211,7 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
       </div>
 
       {/* --- SPEECH BUBBLE OVERLAY (Below char) --- */}
-      <div className="absolute inset-x-0 top-[62%] bottom-0 flex flex-col items-center pointer-events-none z-20">
+      <div className="absolute inset-x-0 bottom-36 flex flex-col items-center pointer-events-none z-20">
         {currentPatient && (
           <div className={`flex flex-col items-center transition-all duration-300 ${isBubbleVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
 
@@ -189,8 +223,9 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
               <div className="absolute -top-[18px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[11px] border-l-transparent border-r-[11px] border-r-transparent border-b-[20px] border-b-white"></div>
 
               {dialogMode === 'TEXT' ? (
-                <p className="font-serif text-xl md:text-2xl font-medium text-slate-900 leading-snug animate-in fade-in">
-                  {dialogText}
+                <p className="font-serif text-xl md:text-2xl font-medium text-slate-900 leading-snug min-h-[3rem]">
+                  {displayedText}
+                  <span className="animate-pulse">|</span>
                 </p>
               ) : dialogMode === 'QUESTIONS' ? (
                 <div className="w-full animate-in fade-in slide-in-from-bottom-2">
@@ -228,28 +263,28 @@ export const GameInterface: React.FC<GameInterfaceProps> = ({ gameState, onUpdat
             </div>
 
             {/* Action Buttons Below Bubble */}
-            <div className="flex flex-col gap-2 pointer-events-auto z-50 items-center">
+            <div className="flex flex-row gap-4 pointer-events-auto z-50 items-center justify-center mt-4">
               {dialogMode === 'TEXT' && (
                 <>
                   <button
                     onClick={() => setDialogMode('QUESTIONS')}
-                    className="bg-slate-900 text-white px-6 py-2 font-bold uppercase text-sm border-2 border-slate-900 hover:bg-slate-700 shadow-md flex items-center gap-2 w-48 justify-center"
+                    className="bg-slate-900 text-white px-8 py-3 font-bold uppercase text-lg border-4 border-slate-900 hover:bg-slate-700 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] flex items-center gap-3 w-64 justify-center transition-transform active:scale-95"
                   >
-                    <MessageSquare size={16} />
+                    <MessageSquare size={20} />
                     Perguntar
                   </button>
                   <button
                     onClick={() => setDialogMode('SOLVE')}
-                    className="bg-red-600 text-white px-6 py-2 border-2 border-slate-900 shadow-md font-bold text-sm uppercase tracking-wider hover:bg-red-500 w-48"
+                    className="bg-red-600 text-white px-8 py-3 border-4 border-slate-900 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] font-bold text-lg uppercase tracking-wider hover:bg-red-500 w-64 flex items-center justify-center gap-3 transition-transform active:scale-95"
                   >
-                    Solucionar Caso
+                    Solucionar
                   </button>
                 </>
               )}
               {(dialogMode === 'QUESTIONS' || dialogMode === 'SOLVE') && (
                 <button
                   onClick={() => setDialogMode('TEXT')}
-                  className="bg-white text-slate-900 px-6 py-2 font-bold uppercase text-sm border-2 border-slate-900 hover:bg-slate-100 shadow-md w-48"
+                  className="bg-white text-slate-900 px-8 py-3 font-bold uppercase text-lg border-4 border-slate-900 hover:bg-slate-100 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] w-64 transition-transform active:scale-95"
                 >
                   Cancelar
                 </button>

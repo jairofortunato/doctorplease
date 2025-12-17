@@ -28,22 +28,23 @@ export interface PatientCase {
   age: number;
   gender: 'M' | 'F';
   avatarSeed: string; // For picsum or distinct visuals
-  
+  customImage?: string; // Optional custom image path
+
   // Initial presentation
   chiefComplaint: string;
-  
+
   // Information sources
   history: string; // Background info
   vitals: VitalSigns;
   exams: ExamResults;
-  
+
   // Dialog system
   questions: Question[];
-  
+
   // Gameplay choices
   options: string[];
   correctOptionIndex: number;
-  
+
   // Educational feedback
   diagnosis: string;
   explanation: string; // Why X is right and Y is wrong

@@ -8,6 +8,7 @@ export const CASE_DB: PatientCase[] = [
     age: 55,
     gender: 'M',
     avatarSeed: 'john',
+    customImage: '/Joao.png',
     chiefComplaint: "Doutor, estou com um peso no peito desde o café da manhã. Não passa de jeito nenhum.",
     history: "HAS, DM2, Tabagista (20 maços-ano). Pai faleceu de IM aos 50 anos.\nMedicamentos: Metformina, Lisinopril (admite má adesão).",
     vitals: {
@@ -59,6 +60,7 @@ export const CASE_DB: PatientCase[] = [
     age: 24,
     gender: 'F',
     avatarSeed: 'sarah',
+    customImage: '/Sara.png',
     chiefComplaint: "Minha cabeça está explodindo, a pior dor da minha vida. Começou há 20 minutos de repente, como um raio.",
     history: "Nenhum. Sem medicamentos. Sem alergias.\nSocial: Álcool ocasionalmente.",
     vitals: {
@@ -107,6 +109,7 @@ export const CASE_DB: PatientCase[] = [
     age: 72,
     gender: 'M',
     avatarSeed: 'robert',
+    customImage: '/roberto.png',
     chiefComplaint: "Tenho me sentido muito fraco há alguns dias. E minhas fezes parecem pretas.",
     history: "Fibrilação Atrial, Osteoartrite.\nMedicações: Varfarina, Ibuprofeno (diário para dor no joelho).",
     vitals: {
@@ -143,13 +146,14 @@ export const CASE_DB: PatientCase[] = [
     explanation: "O paciente está em choque hemorrágico (Hipotenso, Taquicárdico) devido a HDA (Melena). A causa provável é úlcera por AINEs exacerbada por anticoagulação supraterapêutica (INR 4.2). Precisa de ressuscitação volêmica imediata e endoscopia, não tratamento ambulatorial.",
     keyFindings: ["Hipotensão e Taquicardia (Choque)", "Melena", "Hgb 6.8 (Anemia severa)", "Uso de AINEs + Varfarina"]
   },
-   {
+  {
     id: 'c4',
     difficulty: 2,
     name: 'Emília Costa',
     age: 7,
     gender: 'F',
     avatarSeed: 'emily',
+    customImage: '/Emilia.png',
     chiefComplaint: "Mãe: Ela está respirando muito rápido e chiando desde que brincou no parque.",
     history: "Asma intermitente leve. \nMeds: Bombinha de Salbutamol se necessário.",
     vitals: {
